@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Сообщение с сервера</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #f3f5fa;
+      color: #172033;
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+    main {
+      width: min(26rem, calc(100% - 2rem));
+      box-sizing: border-box;
+      padding: 2rem;
+      border: 1px solid #dfe4ee;
+      border-radius: 1rem;
+      background: white;
+    }
+    h1 { margin: 0 0 1rem; font-size: 1.5rem; }
+    button {
+      padding: .65rem 1rem;
+      border: 0;
+      border-radius: .5rem;
+      background: #2449bf;
+      color: white;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:hover { background: #1d3b99; }
+    p { margin: 1rem 0 0; min-height: 1.5em; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Сообщение с сервера</h1>
+    <button id="load" type="button">Получить сообщение</button>
+    <p id="message" role="status"></p>
+  </main>
+  <script>
+    const button = document.querySelector('#load');
+    const message = document.querySelector('#message');
+
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      message.textContent = 'Загрузка…';
+
+      try {
+        const response = await fetch('/api/message');
+        if (!response.ok) throw new Error('Ошибка сервера');
+        const data = await response.json();
+        message.textContent = data.message;
+      } catch {
+        message.textContent = 'Не удалось получить сообщение. Попробуйте ещё раз.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
