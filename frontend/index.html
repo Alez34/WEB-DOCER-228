@@ -3,45 +3,363 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Сообщение с сервера</title>
+  <meta name="theme-color" content="#111310">
+  <meta name="description" content="Отправьте запрос и получите сообщение с сервера.">
+  <title>Импульс — сообщение с сервера</title>
   <style>
+    :root {
+      color-scheme: dark;
+      --background: #111310;
+      --surface: #181c16;
+      --line: #343a2d;
+      --text: #f2f4ec;
+      --muted: #a9b29f;
+      --signal: #d3ff72;
+      --sans: Inter, "Segoe UI", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      margin: 0;
       min-height: 100vh;
-      display: grid;
-      place-items: center;
-      background: #f3f5fa;
-      color: #172033;
-      font: 1rem/1.5 system-ui, sans-serif;
+      margin: 0;
+      background: radial-gradient(ellipse at 78% 32%, #1b2214 0%, transparent 44%), var(--background);
+      color: var(--text);
+      font: 1rem/1.5 var(--sans);
     }
-    main {
-      width: min(26rem, calc(100% - 2rem));
-      box-sizing: border-box;
-      padding: 2rem;
-      border: 1px solid #dfe4ee;
+
+    .shell {
+      width: min(100% - 6rem, 73rem);
+      margin: auto;
+    }
+
+    .masthead {
+      display: flex;
+      min-height: 6rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      font-size: 1.45rem;
+      font-weight: 750;
+      letter-spacing: -.09em;
+    }
+
+    .brand-mark {
+      display: flex;
+      width: 2.15rem;
+      height: 2.15rem;
+      align-items: center;
+      justify-content: center;
+      gap: .18rem;
+      border-radius: .6rem;
+      background: var(--signal);
+      color: #192210;
+    }
+
+    .brand-mark i {
+      width: .16rem;
+      height: .54rem;
       border-radius: 1rem;
-      background: white;
+      background: currentColor;
     }
-    h1 { margin: 0 0 1rem; font-size: 1.5rem; }
-    button {
-      padding: .65rem 1rem;
-      border: 0;
-      border-radius: .5rem;
-      background: #2449bf;
-      color: white;
-      font: inherit;
+
+    .brand-mark i:nth-child(2) { height: .95rem; }
+    .brand-mark i:nth-child(3) { height: .72rem; }
+    .brand-name span { color: var(--signal); }
+
+    .masthead-note {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      color: var(--muted);
+      font: .75rem/1.4 var(--mono);
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .masthead-note::before {
+      width: .45rem;
+      height: .45rem;
+      border: 1px solid var(--signal);
+      border-radius: 50%;
+      content: "";
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      min-height: 29rem;
+      align-items: center;
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 1;
+      padding: 3.1rem 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(3.1rem, 7.8vw, 7.35rem);
+      font-weight: 730;
+      letter-spacing: -.085em;
+      line-height: .92;
+    }
+
+    h1 span {
+      display: block;
+      color: var(--signal);
+    }
+
+    .intro {
+      max-width: 27rem;
+      margin: 1.6rem 0 1.85rem;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.6vw, 1.15rem);
+    }
+
+    #load {
+      display: inline-flex;
+      min-height: 3.55rem;
+      align-items: center;
+      gap: .85rem;
+      padding: .75rem 1.15rem;
+      border: 1px solid transparent;
+      border-radius: .75rem;
+      background: var(--signal);
+      color: #18210f;
+      font: 750 .98rem/1.25 var(--sans);
       cursor: pointer;
+      transition: background .15s ease, transform .15s ease;
     }
-    button:hover { background: #1d3b99; }
-    p { margin: 1rem 0 0; min-height: 1.5em; overflow-wrap: anywhere; }
+
+    #load:hover { background: #e4ffa7; }
+    #load:active { transform: translateY(2px); }
+    #load:focus-visible { outline: 2px solid var(--signal); outline-offset: 5px; }
+    #load:disabled { opacity: .7; cursor: wait; }
+
+    .button-arrow {
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    /* Иллюстрация сигнала собрана из градиентов и окружностей. */
+    .signal-art {
+      position: relative;
+      display: grid;
+      min-width: 0;
+      min-height: 25rem;
+      place-items: center;
+      isolation: isolate;
+    }
+
+    .signal-art::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0 -1rem;
+      background-image:
+        linear-gradient(#94b27122 1px, transparent 1px),
+        linear-gradient(90deg, #94b27122 1px, transparent 1px);
+      background-position: center;
+      background-size: 1.9rem 1.9rem;
+      mask-image: radial-gradient(ellipse, #000 3%, #0008 44%, transparent 73%);
+      content: "";
+    }
+
+    .orbit {
+      position: absolute;
+      width: min(93%, 29rem);
+      aspect-ratio: 1;
+      border: 1px solid #8ab65044;
+      border-radius: 50%;
+    }
+
+    .orbit.inner {
+      width: min(81%, 24.5rem);
+      border-style: dashed;
+      border-color: #a9ca6966;
+    }
+
+    .orbit::after {
+      position: absolute;
+      top: 11%;
+      right: 14%;
+      width: .48rem;
+      height: .48rem;
+      border-radius: 50%;
+      background: var(--signal);
+      box-shadow: 0 0 1rem #d3ff72a0;
+      content: "";
+    }
+
+    .orbit.inner::after {
+      top: auto;
+      right: auto;
+      bottom: 17%;
+      left: 9%;
+      width: .34rem;
+      height: .34rem;
+    }
+
+    .orb {
+      position: relative;
+      width: min(63%, 19.8rem);
+      aspect-ratio: 1;
+      overflow: hidden;
+      border: 1px solid #c6fb72a6;
+      border-radius: 50%;
+      background:
+        repeating-radial-gradient(ellipse at 32% 23%, transparent 0 5px, #e1ff9836 6px, transparent 7px 11px),
+        radial-gradient(circle at 32% 23%, #ddff99 0%, #bfe86d 17%, #648238 44%, #28391c 67%, #172114 79%);
+      box-shadow: inset -1rem -1.15rem 2.7rem #0f180cc7, 0 0 4.2rem #a6ed3822;
+    }
+
+    .orb::after {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: repeating-linear-gradient(155deg, transparent 0 3px, #10180b35 4px, transparent 5px 8px);
+      content: "";
+    }
+
+    .response {
+      overflow: hidden;
+      margin-bottom: 3rem;
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      background: var(--surface);
+    }
+
+    .response-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: .5rem 1.25rem;
+      padding: .95rem 1.3rem;
+      border-bottom: 1px solid var(--line);
+      background: #1e231b;
+    }
+
+    .response-header h2 {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      margin: 0;
+      font-size: .9rem;
+      font-weight: 670;
+    }
+
+    .terminal-icon {
+      color: var(--signal);
+      font: 1rem/1 var(--mono);
+    }
+
+    .route {
+      color: var(--muted);
+      font: .75rem/1.4 var(--mono);
+    }
+
+    .route span {
+      margin-right: .3rem;
+      color: var(--signal);
+    }
+
+    #message {
+      min-height: 5.65rem;
+      margin: 0;
+      padding: 1.5rem 1.3rem;
+      color: var(--text);
+      font: .97rem/1.5 var(--mono);
+      overflow-wrap: anywhere;
+    }
+
+    #message:empty::before {
+      color: var(--muted);
+      content: "Здесь появится сообщение.";
+    }
+
+    @media (max-width: 900px) {
+      .shell { width: calc(100% - 3rem); }
+      .masthead { min-height: 4.7rem; }
+      .hero { min-height: 24rem; }
+      .signal-art { min-height: 19rem; }
+    }
+
+    @media (max-width: 580px) {
+      .shell { width: calc(100% - 2rem); }
+      .masthead { min-height: 4rem; }
+      .hero {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+      .hero-copy { padding: 2.55rem 0 0; }
+      h1 { font-size: clamp(2.8rem, 13vw, 4.35rem); }
+      .intro { margin: 1rem 0 1.25rem; }
+      #load { min-height: 3.15rem; }
+      .signal-art {
+        grid-row: 2;
+        min-height: 0;
+        height: clamp(11rem, 52vw, 16rem);
+        margin: .55rem 0;
+      }
+      .signal-art::before { inset-inline: 0; }
+      .orbit { width: 10.5rem; }
+      .orbit.inner { width: 9rem; }
+      .orb { width: 7.25rem; }
+      .response { margin-bottom: 1.5rem; }
+      .response-header { padding: .8rem 1rem; }
+      #message { min-height: 4.3rem; padding: 1.05rem 1rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #load { transition: none; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <h1>Сообщение с сервера</h1>
-    <button id="load" type="button">Получить сообщение</button>
-    <p id="message" role="status"></p>
-  </main>
+  <div class="shell">
+    <header class="masthead">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">импульс<span>.</span></span>
+      </div>
+      <span class="masthead-note">Демо API</span>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="title">
+        <div class="hero-copy">
+          <h1 id="title">Сообщение <span>с сервера.</span></h1>
+          <p class="intro">Отправьте запрос и посмотрите, что вернёт сервер.</p>
+          <button id="load" type="button">Получить сообщение <span class="button-arrow" aria-hidden="true">↗</span></button>
+        </div>
+
+        <div class="signal-art" aria-hidden="true">
+          <div class="orbit"></div>
+          <div class="orbit inner"></div>
+          <div class="orb"></div>
+        </div>
+      </section>
+
+      <section class="response" aria-labelledby="response-title">
+        <header class="response-header">
+          <h2 id="response-title"><span class="terminal-icon" aria-hidden="true">&gt;_</span> Ответ сервера</h2>
+          <code class="route"><span>GET</span> /api/message</code>
+        </header>
+        <p id="message" role="status"></p>
+      </section>
+    </main>
+  </div>
+
   <script>
     const button = document.querySelector('#load');
     const message = document.querySelector('#message');
